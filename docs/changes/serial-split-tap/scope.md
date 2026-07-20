@@ -1,6 +1,6 @@
 ---
 status: in-progress
-last-reviewed: 2026-06-29
+last-reviewed: 2026-07-19
 change-id: serial-split-tap
 operator: peter
 phase: hardware (field-ingest enabler; not a numbered software phase)
@@ -161,6 +161,25 @@ through any Pi-side failure** — power loss, crash, opto fault. This is exactly
 into the production line while the device is inline. ("Removability" is NOT a goal — it's a permanent install;
 unplugging the whole inline device naturally interrupts the consumer, like unplugging any in-series device.)
 **v2 prereq: map the 6-pin Amphenol pinout (data + GND).**
+
+**Connector gender / insertion direction (settled P8) — no gender-benders needed.** Some pumps present a **male**
+connector from the DAQ side (cable end female), others **female** (cable end male). This does **not** require
+per-pump adapters or a "flippable" design, for two independent reasons: (1) the pass-through listen tap is
+**direction-agnostic** — it only reads TXD referenced to GND, and Intellisense is transmit-only (one driver, no
+contention), so which physical end faces the pump is electrically irrelevant; and (2) the operator inserts the
+proto at the **consumer-side inline junction**, which is upstream-independent of the pump-side gender variation
+(the cable is a continuous harness — pin-N mates socket-N, so a given through-wire carries the same signal
+regardless of gender). **The one real trap is pin *mirroring* across a gender change** (male vs female mating
+faces are mirror-imaged): wire the proto's two connectors together **by metered continuity, NOT by visual pin
+position** — buzz TXD-IN↔TXD-OUT and GND-IN↔GND-OUT to confirm before trusting it. (Confirm the consumer-side
+junction gender is consistent across ~2-3 pumps; if it ever isn't, that lone case is the only one wanting a
+bender.)
+
+**Field-reference sheet (P8):** a portable, printable trace + wiring reference lives at
+[`amphenol-proto.html`](amphenol-proto.html) (rendered to `Amphenol Proto.pdf` on the operator's desktop via
+Edge headless — Opera can't headless). It carries the pinout-trace procedure (continuity from the known DB9 +
+live probe, with a fill-in table), the wiring diagram + component table + the 3 invariants, and the
+verify-before-trust checklist. **Update it with the real Amphenol pin numbers once traced.**
 
 ### Bench fake-DAQ source (no Waveshare)
 The operator has no Waveshare; use the **field DB9->USB adapter run as a transmitter**. Its data exits on

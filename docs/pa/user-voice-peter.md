@@ -377,3 +377,63 @@ _(Wrap P7 + push + refresh PR. Intellisense DB9 split-off FIELD-VERIFIED (steps 
 + the corrected inline/passive-pass-through design note into scope.md "P7 field validation"; updated hand-off
 / status / changelog; appended the P7 coord close block + reset the claim idle. Branch pushed (P3-P7); PR to
 `main` refreshed, still open + unmerged.)_
+
+---
+
+## Session 8 — 2026-07-19
+
+_(Peter's P8 session, back on the **garage/shop desktop** (`AdiPDesk`/`poliv`) — bench-build territory. Coord
+id = **P8**. Light session: reconciled the clone after the P3-P7 docs merged to `main`, settled the connector
+gender/direction question, and issued a portable field-reference for the v2 Amphenol build. Paused before any
+hardware — operator went to trace the Amphenol pinout.)_
+
+> /boot
+
+_(Boot: first reads were the pre-merge P6 snapshot; the P3-P7 docs **PR #12 had merged** since P7, so
+`main` was 6 behind — reconciled to the live P7 state after fast-forward.)_
+
+> yes, sync and cleanup.
+>
+> The field test of the proto worked, so #1 & #2 are good. I am now on #3 and need to wire/solder the amphenol connectors to replace the DB9 passthrough.
+
+_(Synced local `main` `ac2dd16 -> 077b579`, deleted the merged+remote-gone `peter/p3-doc-currency` branch,
+retained `.coord`. Confirmed roadmap steps 1 (DB9 field test) + coexistence = P7's steps 2+3, DONE. Operator now
+on roadmap step 2 = the v2 Amphenol pass-through. Gave the pass-through wiring plan + the Amphenol pinout-trace
+procedure (continuity from the known DB9 pin2=TXD/pin5=GND + live −5.5 V probe).)_
+
+> okay and I get the pin mirroring, but the pins are numbered for each side of the connection, really its from daq to end of cable, so each wire through the connection point "should" be the same whether its male daq side or female daq side....but will test first with multi-meter
+
+_(Confirmed the operator's model: the cable is a continuous harness — a given through-wire carries the same
+signal regardless of connector gender (pin-N mates socket-N). The passive listen tap is direction-agnostic
+(reads TXD vs GND; Intellisense transmit-only, no contention), so **one proto works in either orientation, no
+gender-benders.** The only real trap is pin *mirroring* on the operator's own bench when wiring the two proto
+connectors together → wire by metered continuity, which the operator's "test first with multimeter" already
+covers. Folded into scope.md "v2 field form factor".)_
+
+> okay, put a .pdf on my desktop labeled "Amphenol Proto" and put the sequence of testing the cable and daq trace for amphenol pinout, as well as the wiring diagram in one doc. so i can take it with me, so i don't have to login for reference later in the field if I don't have to.
+
+_(**Durable directive: a portable/offline field reference so no Claude login is needed in the field.** Produced
+`Amphenol Proto.pdf` on the desktop (Part 1 pinout trace + Part 2 wiring diagram + Part 3 verify checklist).
+Version-controlled the source at `docs/changes/serial-split-tap/amphenol-proto.html` so it's regenerable +
+updatable with the real pin numbers next session.)_
+
+> Use Opera for pdf and browser needs, it is chrome based and my default browser
+>
+> I don't use OneDrive
+
+_(**Durable prefs:** Opera (Chromium) is the operator's default browser — use it for *interactive* browsing.
+BUT Opera **blocks headless mode** (hung, produced no PDF), so HTML→PDF rendering falls back to **Edge
+headless** — an invisible one-off that doesn't change the default browser. No OneDrive → desktop is the plain
+`C:\Users\poliv\Desktop` (no redirection). A hung Opera call via the PowerShell tool also wedged later `pwsh`
+spawns (EPERM) → recovered via `TaskStop` + the Bash tool. All recorded to hand-off env caveats + memory.)_
+
+> weird, okay
+
+_(Acknowledged the tooling hiccup; delivered the PDF via Edge headless from the Bash tool.)_
+
+> /wrap — "I'll come back with the data of the amphenol pinout, then worring about wiring proto."
+
+_(Wrap P8 + push. Resume point recorded: operator returns with the traced 6-pin Amphenol pinout (TXD/GND pins +
+populated count), then wire/solder the v2 proto. Doc-currency across hand-off / status / changelog / this
+ledger + the scope.md gender/direction note; committed the field-ref HTML into the repo; coord P8 open+close
+pushed direct, claim idle. Tests green (vet/test).)_

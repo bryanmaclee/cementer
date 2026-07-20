@@ -1,6 +1,6 @@
 ---
 status: current
-last-reviewed: 2026-06-29
+last-reviewed: 2026-07-19
 ---
 
 # cementer — live status (the SoT)
@@ -76,6 +76,16 @@ coordination (claims, push intents, notices) is on the **coord branch** — `mak
   WiFi in parallel — NOT a removable branch. **Next: the v2 Amphenol pass-through prototype** (map the 6-pin
   pinout -> build -> garage gate -> field). Intellisense parallel-splitter MVP BEFORE Totco. Findings folded
   into [`serial-split-tap/scope.md`](../changes/serial-split-tap/scope.md) "P7 field validation".
+- **P8 (2026-07-19, garage desktop `AdiPDesk`):** doc-currency + v2 Amphenol build prep (no hardware built).
+  Synced this clone (the P3-P7 docs **PR #12 merged** to `main` `ac2dd16 -> 077b579`; deleted the merged
+  `peter/p3-doc-currency` branch; ff'd `.coord` 2 behind). **Locked the connector gender/direction question:**
+  the passive listen tap is **direction-agnostic** (reads TXD vs GND; Intellisense is transmit-only, no
+  contention) so **one proto works on any pump in either orientation — no gender-benders**; the only real trap
+  is pin *mirroring* across a gender change → wire the two proto connectors by **metered continuity, not visual
+  position**. Produced a **portable field-reference** (`Amphenol Proto.pdf` on desktop + version-controlled
+  source [`serial-split-tap/amphenol-proto.html`](../changes/serial-split-tap/amphenol-proto.html)): pinout
+  trace procedure + wiring diagram + verify checklist, so no Claude login is needed in the field. **Paused —
+  operator tracing the 6-pin Amphenol pinout next** (TXD/GND pins + populated count), then wire the proto.
 
 ## Phase board
 

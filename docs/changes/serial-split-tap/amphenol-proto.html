@@ -1,0 +1,186 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Amphenol Proto — field reference</title>
+<style>
+  @page { size: letter; margin: 14mm 14mm 12mm 14mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #14171c; font-size: 10.5pt; line-height: 1.38; margin: 0;
+  }
+  h1 { font-size: 19pt; margin: 0 0 2px; letter-spacing: .2px; }
+  h2 {
+    font-size: 12.5pt; margin: 16px 0 6px; padding: 5px 9px;
+    background: #1f2937; color: #fff; border-radius: 4px;
+  }
+  h3 { font-size: 10.5pt; margin: 11px 0 4px; color: #1f2937; }
+  .sub { color: #5b6470; font-size: 9pt; margin: 0 0 10px; }
+  .meta { font-size: 8.5pt; color: #6b7280; border-top: 1px solid #d7dbe0; margin-top: 4px; padding-top: 5px; }
+  code, .mono { font-family: "Consolas","Courier New",monospace; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 9.5pt; }
+  th, td { border: 1px solid #c7cdd4; padding: 4px 7px; text-align: left; vertical-align: top; }
+  th { background: #eef1f5; font-weight: 600; }
+  .num { text-align: center; width: 34px; font-weight: 600; }
+  ol { margin: 4px 0 8px; padding-left: 20px; }
+  ol li { margin: 4px 0; }
+  ul { margin: 3px 0 8px; padding-left: 18px; }
+  ul li { margin: 2px 0; }
+  .box {
+    border: 1px solid #c7cdd4; border-left: 4px solid #1f2937;
+    background: #f7f9fb; border-radius: 4px; padding: 8px 11px; margin: 8px 0;
+  }
+  .warn { border-left-color: #b42318; background: #fff4f2; }
+  .ok   { border-left-color: #067647; background: #f1faf5; }
+  .diagram {
+    font-family: "Consolas","Courier New",monospace; font-size: 8.6pt; line-height: 1.32;
+    white-space: pre; background: #0f1620; color: #e6edf3; border-radius: 5px;
+    padding: 12px 14px; margin: 8px 0; overflow: hidden;
+  }
+  .key { font-weight: 600; }
+  .tag { display:inline-block; background:#1f2937; color:#fff; font-size:8pt; padding:1px 6px; border-radius:3px; vertical-align:middle; }
+  .pgbreak { page-break-before: always; }
+  .small { font-size: 8.7pt; color:#5b6470; }
+  .chk { list-style: none; padding-left: 0; }
+  .chk li { padding-left: 22px; position: relative; margin: 5px 0; }
+  .chk li:before { content: "\2610"; position: absolute; left: 0; font-size: 12pt; top: -1px; }
+  strong.hot { color:#b42318; }
+</style>
+</head>
+<body>
+
+<h1>Amphenol Proto &mdash; Field Reference</h1>
+<p class="sub">v2 permanent-inline pass-through tap &nbsp;&middot;&nbsp; Intellisense DAQ &rarr; 6N137 opto &rarr; Pi UART &rarr; cementer</p>
+
+<div class="box ok" style="margin-top:2px">
+  <span class="key">What this build is:</span> the pump's data + GND pass <span class="key">straight through</span> on
+  passive continuous copper (Amphenol&nbsp;IN&nbsp;&rarr;&nbsp;Amphenol&nbsp;OUT). The opto <span class="key">branches off</span>
+  that node to feed the Pi. Because the through-path is passive and Pi-independent, <span class="key">the consumer keeps
+  reading through any Pi-side failure</span> (power loss, crash, opto fault). Proven behavior at P7.
+</div>
+
+<h2>Part 1 &mdash; Trace the Amphenol pinout (do this FIRST, before any changes)</h2>
+
+<p><span class="key">Goal:</span> find which of the 6 Amphenol pins are <span class="key">TXD</span> and <span class="key">GND</span>,
+and how many pins are actually populated. Two methods &mdash; do Method&nbsp;A, cross-check with Method&nbsp;B. They must agree.</p>
+
+<div class="box">
+  <span class="key">Your known reference (from the P7 field test, DB9 side):</span>
+  &nbsp;<span class="mono">DB9 pin&nbsp;2 = TXD</span>, &nbsp;<span class="mono">DB9 pin&nbsp;5 = GND</span>,
+  &nbsp;idle/mark <span class="mono">&asymp; &minus;5.5&nbsp;V</span> (wobbles when transmitting).
+</div>
+
+<h3>Method A &mdash; Continuity trace from the known DB9 &nbsp;<span class="tag">unit OFF &middot; safest</span></h3>
+<ol>
+  <li>Use the working cable that runs <span class="mono">Amphenol &rarr; DB9</span> (the one you field-tested). Power the DAQ <span class="key">OFF</span>.</li>
+  <li>DMM in <span class="key">resistance</span> mode (not just the beeper &mdash; see gotcha). One probe on <span class="mono">DB9 pin&nbsp;2 (TXD)</span>; touch each Amphenol pin in turn. The pin that reads <span class="mono">&asymp;0&nbsp;&Omega;</span> is <span class="key">Amphenol-TXD</span>.</li>
+  <li>Move the probe to <span class="mono">DB9 pin&nbsp;5 (GND)</span>; repeat. The <span class="mono">&asymp;0&nbsp;&Omega;</span> pin is <span class="key">Amphenol-GND</span>.</li>
+  <li>Buzz the remaining 4 Amphenol pins against anything &mdash; note which are <span class="key">populated</span> (wired) vs empty. Record all findings in the table below.</li>
+</ol>
+
+<h3>Method B &mdash; Live probe at the Amphenol &nbsp;<span class="tag">unit POWERED &middot; cross-check</span></h3>
+<ol>
+  <li>DMM in <span class="key">DC volts</span>. Black probe on your candidate <span class="key">GND</span> pin.</li>
+  <li>Red probe on each other pin: the one sitting at <span class="mono">&asymp; &minus;5.5&nbsp;V</span> (mark), dipping/wobbling when the unit transmits, is <span class="key">TXD</span>.</li>
+  <li>Confirms GND = the <span class="mono">&asymp;0&nbsp;V</span> common reference. If A and B agree &rarr; lock the pin numbers.</li>
+</ol>
+
+<table>
+  <tr><th class="num">Amph pin</th><th>Signal</th><th>How confirmed (0&Omega; to DB9 pin / DC volts)</th></tr>
+  <tr><td class="num">&nbsp;</td><td><span class="small">TXD?</span></td><td>&nbsp;</td></tr>
+  <tr><td class="num">&nbsp;</td><td><span class="small">GND?</span></td><td>&nbsp;</td></tr>
+  <tr><td class="num">&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+  <tr><td class="num">&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+  <tr><td class="num">&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+  <tr><td class="num">&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+</table>
+
+<div class="box warn">
+  <span class="key">Gotcha (cost real time before):</span> a <span class="mono">1&nbsp;k</span> resistor reads ~1&nbsp;k in
+  resistance mode but does <span class="key">NOT beep</span> in continuity mode (beep threshold ~30&ndash;50&nbsp;&Omega;).
+  Don't read "no beep" as "open" on anything &#8819;100&nbsp;&Omega; &mdash; <span class="key">measure resistance.</span>
+</div>
+
+<h2 class="pgbreak">Part 2 &mdash; Wiring diagram</h2>
+
+<div class="diagram">  PUMP-side Amphenol (IN)                         CONSUMER-side Amphenol (OUT)
+  ----------------------                          ---------------------------
+                                                          |
+   [TXD] pin __  =============@=========================  pin __  [TXD]   <- ONE continuous wire
+                              |                                            (passive pass-through)
+                          [ Rin 1k ]
+                              |
+                              v  6N137 pin 2 (Anode)
+   [GND] pin __  =============@=========================  pin __  [GND]   <- ONE continuous wire
+                              |
+                              +--> 6N137 pin 3 (Cathode)
+                              |    1N4148 antiparallel across the LED
+                              |    (band/cathode -> pin 2, anode -> pin 3)
+   (any other populated pins) ============================  1:1 straight through
+
+   @ = solder TAP onto the continuous wire  (a branch, NEVER an inline break)
+
+  =========================  OPTICAL BARRIER  =========================
+         DAQ ground domain (left)  |  Pi ground domain (right)
+        grounds NEVER touch except through the 6N137 light path
+
+                          6N137 (DIP-8), Pi side
+                          ----------------------
+   pin 8 (Vcc) --> Pi 5V   (Pi pin 2)      [ 0.1uF ceramic pin 8 -> pin 5, close to chip ]
+   pin 7 (VE)  --> tie to Vcc (pin 8)      <- or the output stays DISABLED
+   pin 5 (GND) --> Pi GND  (Pi pin 6)
+   pin 6 (Vo)  --> [ Rpu 1k ] --> Pi 3.3V (Pi pin 1)
+   pin 6 (Vo)  ------------------> Pi GPIO15 / RXD (Pi pin 10)</div>
+
+<div class="box warn">
+  <span class="key hot">FATAL if wrong:</span> pull Vo (pin&nbsp;6) up to <span class="key">3.3&nbsp;V, NOT 5&nbsp;V</span>.
+  Pi GPIO is 3.3&nbsp;V and <span class="key">not</span> 5&nbsp;V-tolerant.
+</div>
+
+<h3>Component values (all locked / proven)</h3>
+<table>
+  <tr><th>Part</th><th>Value</th><th>Role</th></tr>
+  <tr><td>Rin (input limit)</td><td class="mono">1 k</td><td>~4&ndash;5&nbsp;mA LED drive; validated at +6.35&nbsp;V and the &minus;5.5&nbsp;V field line</td></tr>
+  <tr><td>Rpu (output pull-up)</td><td class="mono">1 k</td><td>Vo &rarr; Pi 3.3&nbsp;V</td></tr>
+  <tr><td>1N4148</td><td class="mono">&mdash;</td><td>antiparallel across LED; clamps the negative half-cycle (not in signal path)</td></tr>
+  <tr><td>0.1 &micro;F ceramic</td><td class="mono">&mdash;</td><td>Vcc decoupling, pin 8 &rarr; pin 5, close to the chip</td></tr>
+  <tr><td>6N137</td><td class="mono">DIP-8</td><td>isolation barrier (test each chip &mdash; cheap optos have a real DOA rate)</td></tr>
+</table>
+<p class="small">6N137 pinout (DIP-8): 1&nbsp;NC &middot; <b>2&nbsp;Anode</b> &middot; <b>3&nbsp;Cathode</b> &middot; 4&nbsp;NC &middot; <b>5&nbsp;GND</b> &middot; <b>6&nbsp;Vo</b> &middot; <b>7&nbsp;VE(enable)</b> &middot; <b>8&nbsp;Vcc</b></p>
+
+<h3>The 3 invariants &mdash; don't violate any</h3>
+<ol>
+  <li>Each IN&rarr;OUT signal is <span class="key">one continuous conductor</span> (or a solid crimp). The opto branch is a <span class="key">solder tap onto it, never an inline break.</span> If the tap joint fails, the consumer path is physically untouched.</li>
+  <li><span class="key">DAQ-GND and Pi-GND never bridge</span> &mdash; the opto light path is the only coupling between the two halves.</li>
+  <li>Wire the proto's two connectors together <span class="key">by metered continuity, not by visual pin position</span> (male-vs-female faces mirror &mdash; buzz TXD-IN&harr;TXD-OUT and GND-IN&harr;GND-OUT to be sure).</li>
+</ol>
+
+<div class="box ok">
+  <span class="key">Gender / direction:</span> the passive listen tap is <span class="key">direction-agnostic</span> (only reads TXD vs GND;
+  Intellisense is transmit-only, one driver, no contention). One proto works in either orientation and on any pump, as long as
+  TXD&harr;TXD and GND&harr;GND hold by continuity. No gender-benders needed &mdash; you insert at the consumer-side junction, which is upstream-independent.
+</div>
+
+<h2>Part 3 &mdash; Verify before you trust it</h2>
+<ul class="chk">
+  <li><span class="key">Meter (unit off):</span> TXD-IN&harr;TXD-OUT continuous &middot; GND-IN&harr;GND-OUT continuous &middot; <span class="key">TXD&harr;GND OPEN</span> (no short from a stray tap joint).</li>
+  <li><span class="key">Live line:</span> tap branch reads the <span class="mono">&minus;5.5&nbsp;V</span> mark.</li>
+  <li><span class="key">Bench switch check</span> (if mocking): at Rin&nbsp;1&nbsp;k / injected amplitude, Vo swings <span class="mono">3.3&nbsp;V &harr; ~0.06&nbsp;V</span> full/clean.</li>
+  <li><span class="key">Coexistence (the real gate):</span> proto inline, consumer stays clean with the Pi <span class="key">powered AND unpowered</span>.</li>
+  <li><span class="key">Ingest:</span> <span class="mono">cat /dev/serial0</span> @19200 &rarr; clean 14-field lines; then <span class="mono">cementer -serial /dev/serial0 -baud 19200 -format intellisense</span> &rarr; <span class="mono">/debug/stats</span> rows climbing + live chart.</li>
+</ul>
+
+<div class="box warn">
+  <span class="key">Solder gotcha (the P6 time-sink):</span> if after soldering the mark clamps correctly
+  (<span class="mono">&minus;0.68&nbsp;V</span> on pin&nbsp;2) but it <span class="key">won't switch on space</span> &rarr;
+  <span class="key">check cathode&rarr;GND (pin&nbsp;3) continuity FIRST.</span> An open LED-return loop leaves Vo stuck HIGH while
+  the mark path (through the 1N4148) still measures perfect. On a live data line, Vo "bumping 3.3&rarr;3.06&nbsp;V" is the
+  <span class="key">good</span> signature, not a fault &mdash; use the UART decode as the gate, not the meter.
+</div>
+
+<p class="meta">cementer &middot; serial-split-tap arc &middot; P8 v2 Amphenol build &middot; values proven through P7 field validation (2026-06-29). Full record: <span class="mono">docs/changes/serial-split-tap/scope.md</span></p>
+
+</body>
+</html>
