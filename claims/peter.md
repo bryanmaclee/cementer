@@ -4,10 +4,10 @@
 
 ```
 status:     idle
-session:    P8 (closed 2026-07-19)
+session:    P9 (closed 2026-07-29)
 arc:        —
 branch:     —
 intent-sha: —
 since:      —
-note:       P8 closed (garage desktop AdiPDesk). Doc-currency + v2 Amphenol build prep, no hardware built. Synced main ac2dd16->077b579 (P3-P7 PR #12 merged) + deleted the merged peter/p3-doc-currency branch + ff'd .coord (was 2 behind). Locked gender/direction: passive tap is direction-agnostic (transmit-only, no contention) -> one proto, no gender-benders; only trap = pin mirroring -> wire by metered continuity. Issued a portable field-ref (Amphenol Proto.pdf on desktop + source serial-split-tap/amphenol-proto.html) so no field login needed. PAUSED: operator tracing the 6-pin Amphenol pinout next -> then wire the v2 proto. No source contention.
+note:       P9 closed (field laptop P-Tech1). v2 Amphenol pinout CONFIRMED (P8 blocker closed); no hardware built (operator not at bench). Pins a-f: c=TXD, a=GND, d=GND (a<->d bridged, one doubled ground), b/e/f unused; signal ground FLOATS free of chassis (never bond a/d to Pi ground - the 6N137 is the only bridge). Confirmed by DC-sign + continuity (DB9 cross-check deferred, harness unreachable; live UART decode = final gate). Folded mapping + wire-by-wire (jumper c/a/d straight through by metered continuity; opto off c/a; Rin 1k) into scope.md; filled the field-ref amphenol-proto.html + rendered a version-controlled amphenol-proto.pdf in-repo (operator directive). Branch peter/p8-amphenol-fieldref now carries P8+P9; PR to main refreshed (open, unmerged). No source contention. Next = wire/solder v2 proto at the bench (P10).
 ```
