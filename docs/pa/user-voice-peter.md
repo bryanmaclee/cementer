@@ -437,3 +437,31 @@ _(Wrap P8 + push. Resume point recorded: operator returns with the traced 6-pin 
 populated count), then wire/solder the v2 proto. Doc-currency across hand-off / status / changelog / this
 ledger + the scope.md gender/direction note; committed the field-ref HTML into the repo; coord P8 open+close
 pushed direct, claim idle. Tests green (vet/test).)_
+
+---
+
+## P9 (2026-07-29, field laptop `P-Tech1`)
+
+> [reported the Amphenol trace] "c=gnd, a&d=5.75-6.55v, everything else 0v" … "black on c, a and d both read
+> +6.5v" … "a and d beep, c silent, no beep to shell on anything...I'm assuming to minimize ground loop
+> interference from other systems on the pumping unit." … "so two grounds, one txd."
+
+_(Operator traced the pinout and reasoned it out with me. The +6.5 V positive sign initially looked like it
+flipped the map; resolved via the mark-polarity argument (TXD idles ~6 V below ground on this device) +
+continuity. Operator's ground-loop inference for the floating (chassis-isolated) ground was correct and is now
+a load-bearing design note: never bond the pump's a/d ground to Pi ground. Confirmed: c=TXD, a·d=GND bridged.)_
+
+> "can you put this as a .pdf in the repo?"
+
+_(**Durable directive — refines the P8 field-ref preference:** the printable field reference should be
+**version-controlled as a PDF IN the repo**, not only rendered to the desktop. Rendered `amphenol-proto.pdf`
+into `docs/changes/serial-split-tap/` via Edge headless and committed it. Regenerate from the HTML whenever it
+changes. Recorded to hand-off + scope.md.)_
+
+> "I am not near the work bench to build V2 proto, so unless there is something else we can do, that is
+> probably a /wrap at this point."
+
+_(Wrap P9 + push. No hardware built (operator away from bench). Resume P10 = wire/solder the v2 proto. Landed
+the confirmed pinout + build sheet into the field-ref HTML + PDF + scope.md; hand-off/status/changelog current;
+coord P9 open+close pushed direct, claim idle. Tests green. NB: rode out a transient safety-classifier outage +
+a `.coord` worktree CWD-drift mishap — both recovered, logged to hand-off.)_

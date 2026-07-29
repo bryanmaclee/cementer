@@ -5,6 +5,35 @@ the human-discoverable session narrative). Newest block on top.
 
 ---
 
+## 2026-07-29 -- Peter P9 - v2 Amphenol pinout CONFIRMED; build sheet folded into field-ref + PDF in-repo
+
+Field-laptop session (`P-Tech1`/`pjoli`) — **no hardware built** (operator not at the bench). Closed the P8
+blocker: the operator traced the 6-pin Amphenol pinout at the pump and we confirmed the mapping, then folded
+it + the wire-by-wire build into the version-controlled field reference and rendered the PDF into the repo.
+Resume point for P10 = wire/solder the v2 proto when the operator is back at the bench. Docs-only arc, zero Go
+source change; `go vet` + `go test` green (api/daqformat/printcfg/store).
+
+- **Amphenol pinout CONFIRMED** (pins a–f): **c = TXD, a = GND, d = GND (a↔d bridged — one doubled ground),
+  b/e/f unused.** Signal **ground floats free of chassis** (no pin buzzes to the shell — deliberate
+  ground-loop isolation on the pumping unit). Load-bearing consequence: **never bond the pump's a/d ground to
+  Pi ground** — the 6N137 optical barrier is the only permitted bridge. Confirmed by DC-sign (a/d ~+6.5 V
+  above c → c is the −6.5 V RS-232 mark = TXD) + continuity (a↔d beeps, c isolated, nothing to shell); the DB9
+  cross-check was deferred (harness not reachable), so the **live UART decode remains the final gate**.
+- **v2 wiring recorded.** Inline adapter, two Amphenols: jumper c-IN↔c-OUT (TXD), a/d-IN↔a/d-OUT (GND) on
+  passive continuous copper; opto branches off c/a; b/e/f open. Same proven P6/P7 circuit (`Rin` 1 k, 6N137,
+  1N4148, Vo→3.3 V). Wire the two connectors **by metered continuity, not visual position** (mirror trap).
+  Folded into `scope.md` "v2 field form factor" (prereq marked ✅ DONE P9).
+- **Field-ref filled + PDF in-repo.** `serial-split-tap/amphenol-proto.html` Part 1 got a CONFIRMED banner +
+  filled pin table; Part 2 diagram blanks filled with the real pins. Rendered to a **new version-controlled
+  `amphenol-proto.pdf`** (operator directive: "put this as a .pdf in the repo" — supersedes P8's desktop-only
+  PDF) via Edge headless. Branch `peter/p8-amphenol-fieldref` now carries P8+P9; PR to `main` refreshed (open,
+  unmerged).
+- **Incidents (transient, recovered).** A Bash-tool CWD drift into the `.coord` worktree caused a `git
+  checkout` to flip `.coord` off the `coord` branch — fixed (restored to `coord`; `coord` branch itself never
+  touched). Separately, the safety classifier had a ~intermittent outage (git/Edge commands bounced while
+  trivial ones passed); file edits are unaffected, and it cleared before the render + wrap. Both logged to the
+  hand-off env caveats.
+
 ## 2026-07-19 -- Peter P8 - doc-currency + v2 Amphenol build prep; portable field-ref sheet issued
 
 Light garage-desktop session (`AdiPDesk`/`poliv`) — no hardware built. Reconciled this clone after the P3-P7

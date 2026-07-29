@@ -61,7 +61,21 @@
   reading through any Pi-side failure</span> (power loss, crash, opto fault). Proven behavior at P7.
 </div>
 
-<h2>Part 1 &mdash; Trace the Amphenol pinout (do this FIRST, before any changes)</h2>
+<h2>Part 1 &mdash; Amphenol pinout &nbsp;<span class="tag">CONFIRMED 2026-07-29 (P9)</span></h2>
+
+<div class="box ok">
+  <span class="key">Locked for this Intellisense pump:</span>
+  &nbsp;<span class="mono">c = TXD</span> &nbsp;&middot;&nbsp;
+  <span class="mono">a = GND</span> &nbsp;&middot;&nbsp;
+  <span class="mono">d = GND</span> (a&harr;d bridged &mdash; one doubled ground) &nbsp;&middot;&nbsp;
+  <span class="mono">b, e, f = unused</span>.
+  <br><span class="key">Signal ground floats free of chassis</span> &mdash; no pin buzzes to the connector shell (intentional ground-loop
+  isolation on the pumping unit; the 6N137 barrier keeps it that way).
+  <br>Confirmed by <span class="key">DC-sign + continuity</span>: a/d sit <span class="mono">&asymp;+6.5&nbsp;V</span> above c
+  (c is the &minus;6.5&nbsp;V mark &rarr; c=TXD); a&harr;d beeps, c isolated, nothing to shell. DB9 cross-check deferred
+  (harness not reachable this session) &mdash; the <span class="key">live UART decode is the final gate.</span>
+  <br><span class="small">The trace procedure below stays for verifying other pumps / re-checking after a gender change.</span>
+</div>
 
 <p><span class="key">Goal:</span> find which of the 6 Amphenol pins are <span class="key">TXD</span> and <span class="key">GND</span>,
 and how many pins are actually populated. Two methods &mdash; do Method&nbsp;A, cross-check with Method&nbsp;B. They must agree.</p>
@@ -89,12 +103,12 @@ and how many pins are actually populated. Two methods &mdash; do Method&nbsp;A, 
 
 <table>
   <tr><th class="num">Amph pin</th><th>Signal</th><th>How confirmed (0&Omega; to DB9 pin / DC volts)</th></tr>
-  <tr><td class="num">&nbsp;</td><td><span class="small">TXD?</span></td><td>&nbsp;</td></tr>
-  <tr><td class="num">&nbsp;</td><td><span class="small">GND?</span></td><td>&nbsp;</td></tr>
-  <tr><td class="num">&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
-  <tr><td class="num">&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
-  <tr><td class="num">&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
-  <tr><td class="num">&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+  <tr><td class="num">c</td><td><span class="key">TXD</span></td><td>sits <span class="mono">&asymp;&minus;6.5&nbsp;V</span> (mark) vs a/d; isolated from the ground net</td></tr>
+  <tr><td class="num">a</td><td><span class="key">GND</span></td><td>a&harr;d beeps = one net; <span class="mono">&asymp;+6.5&nbsp;V</span> above c; floats from shell</td></tr>
+  <tr><td class="num">d</td><td><span class="key">GND</span></td><td>bridged to a (doubled ground) &mdash; passes straight through too</td></tr>
+  <tr><td class="num">b</td><td>&mdash; unused</td><td>dead to all probing</td></tr>
+  <tr><td class="num">e</td><td>&mdash; unused</td><td>dead to all probing</td></tr>
+  <tr><td class="num">f</td><td>&mdash; unused</td><td>dead to all probing</td></tr>
 </table>
 
 <div class="box warn">
@@ -108,17 +122,17 @@ and how many pins are actually populated. Two methods &mdash; do Method&nbsp;A, 
 <div class="diagram">  PUMP-side Amphenol (IN)                         CONSUMER-side Amphenol (OUT)
   ----------------------                          ---------------------------
                                                           |
-   [TXD] pin __  =============@=========================  pin __  [TXD]   <- ONE continuous wire
+   [TXD] pin c   =============@=========================  pin c   [TXD]   <- ONE continuous wire
                               |                                            (passive pass-through)
                           [ Rin 1k ]
                               |
                               v  6N137 pin 2 (Anode)
-   [GND] pin __  =============@=========================  pin __  [GND]   <- ONE continuous wire
+   [GND] pin a   =============@=========================  pin a   [GND]   <- ONE continuous wire
                               |
                               +--> 6N137 pin 3 (Cathode)
                               |    1N4148 antiparallel across the LED
                               |    (band/cathode -> pin 2, anode -> pin 3)
-   (any other populated pins) ============================  1:1 straight through
+   [GND] pin d   =======================================  pin d   [GND]   <- 2nd ground (a=d bridged); b,e,f unused
 
    @ = solder TAP onto the continuous wire  (a branch, NEVER an inline break)
 
@@ -180,7 +194,7 @@ and how many pins are actually populated. Two methods &mdash; do Method&nbsp;A, 
   <span class="key">good</span> signature, not a fault &mdash; use the UART decode as the gate, not the meter.
 </div>
 
-<p class="meta">cementer &middot; serial-split-tap arc &middot; P8 v2 Amphenol build &middot; values proven through P7 field validation (2026-06-29). Full record: <span class="mono">docs/changes/serial-split-tap/scope.md</span></p>
+<p class="meta">cementer &middot; serial-split-tap arc &middot; P9 v2 Amphenol build &mdash; pinout CONFIRMED (c=TXD, a&middot;d=GND, floating) 2026-07-29 &middot; circuit values proven through P7 field validation (2026-06-29). Full record: <span class="mono">docs/changes/serial-split-tap/scope.md</span></p>
 
 </body>
 </html>
