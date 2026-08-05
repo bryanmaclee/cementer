@@ -1,6 +1,6 @@
 ---
 status: current
-last-reviewed: 2026-06-29
+last-reviewed: 2026-07-19
 ---
 
 # cementer — live status (the SoT)
@@ -76,6 +76,25 @@ coordination (claims, push intents, notices) is on the **coord branch** — `mak
   WiFi in parallel — NOT a removable branch. **Next: the v2 Amphenol pass-through prototype** (map the 6-pin
   pinout -> build -> garage gate -> field). Intellisense parallel-splitter MVP BEFORE Totco. Findings folded
   into [`serial-split-tap/scope.md`](../changes/serial-split-tap/scope.md) "P7 field validation".
+- **P8 (2026-07-19, garage desktop `AdiPDesk`):** doc-currency + v2 Amphenol build prep (no hardware built).
+  Synced this clone (the P3-P7 docs **PR #12 merged** to `main` `ac2dd16 -> 077b579`; deleted the merged
+  `peter/p3-doc-currency` branch; ff'd `.coord` 2 behind). **Locked the connector gender/direction question:**
+  the passive listen tap is **direction-agnostic** (reads TXD vs GND; Intellisense is transmit-only, no
+  contention) so **one proto works on any pump in either orientation — no gender-benders**; the only real trap
+  is pin *mirroring* across a gender change → wire the two proto connectors by **metered continuity, not visual
+  position**. Produced a **portable field-reference** (`Amphenol Proto.pdf` on desktop + version-controlled
+  source [`serial-split-tap/amphenol-proto.html`](../changes/serial-split-tap/amphenol-proto.html)): pinout
+  trace procedure + wiring diagram + verify checklist, so no Claude login is needed in the field. **Paused —
+  operator tracing the 6-pin Amphenol pinout next** (TXD/GND pins + populated count), then wire the proto.
+- **P9 (2026-07-29, field laptop `P-Tech1`):** **v2 Amphenol pinout CONFIRMED** (P8 blocker closed) — no
+  hardware built (operator not at the bench). Pins a–f: **c=TXD, a=GND, d=GND (a↔d bridged, one doubled
+  ground), b/e/f unused; signal ground floats free of chassis** (never bond a/d to Pi ground — the 6N137 is
+  the only bridge). Confirmed by DC-sign + continuity (DB9 cross-check deferred, harness unreachable; live
+  UART decode = final gate). Folded the mapping + wire-by-wire (jumper c/a/d straight through by metered
+  continuity; opto off c/a; `Rin` 1 k) into [`serial-split-tap/scope.md`](../changes/serial-split-tap/scope.md)
+  "v2 field form factor", filled the field-ref [`amphenol-proto.html`](../changes/serial-split-tap/amphenol-proto.html),
+  and rendered a **version-controlled `amphenol-proto.pdf` in-repo** (operator directive). **Next: wire/solder
+  the v2 proto when back at the bench** -> garage gate -> field.
 
 ## Phase board
 
@@ -175,6 +194,9 @@ the living spec; don't let deltas accumulate here. No separate as-built spec doc
 - `go test ./...`: `internal/daqformat`, `internal/store`, `internal/api`, `internal/printcfg` have tests;
   others report "no test files" (`internal/parser` removed in B6). Web has no unit suite (tsc-strict +
   Playwright screenshot are the checks).
+- **P9 wrap run (2026-07-29, field laptop `P-Tech1`):** docs-only arc (zero Go/web *source* change) --
+  `go vet ./...` ok · `go test ./...` ok (api/daqformat/printcfg/store pass; rest no test files). `web/dist`
+  present (embed intact); no cross-compile this wrap. Regenerated `amphenol-proto.pdf` from the HTML (Edge headless).
 - **P7 wrap run (2026-06-29, field laptop `P-Tech1`):** hardware + docs arc, zero Go/web *source* change --
   `go vet ./...` ok · `go test ./...` ok (api/daqformat/printcfg/store pass; rest no test files). `web/dist`
   present (embed intact); no cross-compile needed this wrap.

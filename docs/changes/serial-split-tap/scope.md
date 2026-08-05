@@ -1,6 +1,6 @@
 ---
 status: in-progress
-last-reviewed: 2026-06-29
+last-reviewed: 2026-07-19
 change-id: serial-split-tap
 operator: peter
 phase: hardware (field-ingest enabler; not a numbered software phase)
@@ -160,7 +160,37 @@ through any Pi-side failure** — power loss, crash, opto fault. This is exactly
 (Pi powered off -> consumer clean). The opto adds **galvanic isolation** on top so a Pi-side fault can't cross
 into the production line while the device is inline. ("Removability" is NOT a goal — it's a permanent install;
 unplugging the whole inline device naturally interrupts the consumer, like unplugging any in-series device.)
-**v2 prereq: map the 6-pin Amphenol pinout (data + GND).**
+**v2 prereq — map the 6-pin Amphenol pinout (data + GND): ✅ DONE P9 (2026-07-29).** Traced on the field
+Amphenol (pins labelled a–f): **c = TXD, a = GND, d = GND (a↔d bridged — one doubled ground), b/e/f unused.**
+The signal ground **floats free of chassis** (no pin buzzes to the connector shell — intentional ground-loop
+isolation on the pumping unit), which is exactly why the 6N137 galvanic barrier matters here: **never bond the
+pump's a/d ground to Pi ground anywhere** — the opto light path is the only permitted bridge. Confirmed by
+DC-sign (a/d sit ~+6.5 V above c → c is the −6.5 V mark = TXD) + continuity (a↔d beeps, c isolated, nothing to
+shell); the DB9 cross-check was deferred (harness not reachable P9), so the **live UART decode is the final
+gate**. v2 wiring: jumper the two Amphenols by metered continuity (mirror trap) — c-IN↔c-OUT (TXD),
+a-IN↔a-OUT + d-IN↔d-OUT (GND), b/e/f left open; opto branches off c (TXD) / a (GND). `Rin` stays **1 k** (same
+Intellisense ~6.5 V amplitude). **RESUME P10 = wire/solder the proto (operator back at the bench).**
+
+**Connector gender / insertion direction (settled P8) — no gender-benders needed.** Some pumps present a **male**
+connector from the DAQ side (cable end female), others **female** (cable end male). This does **not** require
+per-pump adapters or a "flippable" design, for two independent reasons: (1) the pass-through listen tap is
+**direction-agnostic** — it only reads TXD referenced to GND, and Intellisense is transmit-only (one driver, no
+contention), so which physical end faces the pump is electrically irrelevant; and (2) the operator inserts the
+proto at the **consumer-side inline junction**, which is upstream-independent of the pump-side gender variation
+(the cable is a continuous harness — pin-N mates socket-N, so a given through-wire carries the same signal
+regardless of gender). **The one real trap is pin *mirroring* across a gender change** (male vs female mating
+faces are mirror-imaged): wire the proto's two connectors together **by metered continuity, NOT by visual pin
+position** — buzz TXD-IN↔TXD-OUT and GND-IN↔GND-OUT to confirm before trusting it. (Confirm the consumer-side
+junction gender is consistent across ~2-3 pumps; if it ever isn't, that lone case is the only one wanting a
+bender.)
+
+**Field-reference sheet (P8, filled P9):** a portable, printable trace + wiring reference lives at
+[`amphenol-proto.html`](amphenol-proto.html), now **rendered to a version-controlled [`amphenol-proto.pdf`](amphenol-proto.pdf)
+in-repo** (operator asked for the PDF in the repo, P9) via Edge headless — `msedge --headless=new --disable-gpu
+--no-pdf-header-footer --print-to-pdf=<out> "file:///<abs>/amphenol-proto.html"` (Opera can't headless). It carries
+the pinout-trace procedure + a **now-filled table (c=TXD, a·d=GND, b/e/f unused)**, the wiring diagram with the real
+pins, the component table + 3 invariants, and the verify-before-trust checklist. **Regenerate the PDF whenever the
+HTML changes.**
 
 ### Bench fake-DAQ source (no Waveshare)
 The operator has no Waveshare; use the **field DB9->USB adapter run as a transmitter**. Its data exits on
