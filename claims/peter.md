@@ -4,10 +4,10 @@
 
 ```
 status:     idle
-session:    P9 (closed 2026-07-29)
+session:    P10 (closed 2026-12-17)
 arc:        —
 branch:     —
 intent-sha: —
 since:      —
-note:       P9 closed (field laptop P-Tech1). v2 Amphenol pinout CONFIRMED (P8 blocker closed); no hardware built (operator not at bench). Pins a-f: c=TXD, a=GND, d=GND (a<->d bridged, one doubled ground), b/e/f unused; signal ground FLOATS free of chassis (never bond a/d to Pi ground - the 6N137 is the only bridge). Confirmed by DC-sign + continuity (DB9 cross-check deferred, harness unreachable; live UART decode = final gate). Folded mapping + wire-by-wire (jumper c/a/d straight through by metered continuity; opto off c/a; Rin 1k) into scope.md; filled the field-ref amphenol-proto.html + rendered a version-controlled amphenol-proto.pdf in-repo (operator directive). Branch peter/p8-amphenol-fieldref now carries P8+P9; PR to main refreshed (open, unmerged). No source contention. Next = wire/solder v2 proto at the bench (P10).
+note:       P10 closed (field laptop P-Tech1). v2 Amphenol SOLDER & BENCH build sheet landed (10e9e7c) — 4-page printable amphenol-solder-build.{html,pdf}, companion to P9's amphenol-proto pinout/field card; full build/bench procedure so the operator can wire/solder the v2 proto offline with no Claude login. No hardware built this session. Pinout CONFIRMED P9 (c=TXD, a·d=GND bridged, floating) still live. Branch peter/p8-amphenol-fieldref now carries P8+P9+P10; PR to main refreshed (open, unmerged). No source contention. Side quest (not the arc): declined cloning the failing Intuitrack KEYLOK dongle, gave the permission/replacement path, operator deferred (memory only). Next = wire/solder v2 proto at the bench -> garage gate -> field.
 ```
